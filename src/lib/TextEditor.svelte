@@ -3,9 +3,21 @@
 	import type Quill from 'quill';
 	import Icon from '$lib/Icon.svelte';
 
+	// Get Highlight.js and the languages we want
+	import hljs from 'highlight.js/lib/common';
+	import javascript from 'highlight.js/lib/languages/javascript';
+	import html from 'highlight.js/lib/languages/xml';
+	hljs.registerLanguage('javascript', javascript);
+	hljs.registerLanguage('html', html);
+	hljs.configure({
+		cssSelector: '.ql-code-block-container',
+		languages: ['javascript', 'html'],
+	});
+
 	let editor: Quill, element: HTMLElement, parent: HTMLElement, container: HTMLElement;
-	const toolbarOptions = [['bold', 'italic', 'underline', 'strike'], ['link', {header: '1'}, 'blockquote', 'code-block']];
+	const toolbarOptions = [['bold', 'italic', 'underline', 'strike', ], ['link', {header: '1'}, 'blockquote', 'code-block']];
 	const modules = {
+		syntax: {hljs},
 		toolbar: toolbarOptions[0].concat(['link'])
 	};
 
@@ -29,7 +41,8 @@
 			// formats: ['bold', 'italic', 'underline', 'strike', 'link', 'header', 'blockquote', 'code-block', 'list', 'image'], // TODO create menu item for images
 		});
 		if (fill) {
-			editor.clipboard.dangerouslyPasteHTML(0, fill.innerHTML);
+			editor.clipboard.dangerouslyPasteHTML(0, fill.innerHTML.replace(/\t/g, "$t")); // TODO why tabs so borked?
+			editor.root.innerHTML = editor.root.innerHTML.replace(/\$t/g, "\t");
 			fill.hidden = true;
 		}
 		if (disabled) {
@@ -93,12 +106,25 @@
 				return true;
 			};
 		});
-
 	})
+
+	function preserveFormatting (raw: string) {
+		let result = raw;
+
+		// remove code dropdown
+		result = result.replace(/<select.*?<\/select>/g, '')
+
+		// convert tabs to identifier string
+		result = result.replace(/\t/g, "$t");
+
+		console.log(result);
+
+		return result;
+	}
 
 	// save button
 	async function saveText() {
-		const text = editor.root.innerHTML
+		const text = preserveFormatting(editor.root.innerHTML);
 		const form = new FormData();
 		form.append('text', text);
 		const response = await fetch('?/save', {

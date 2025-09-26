@@ -39,8 +39,7 @@
 
 <title>Capinski.dev</title>
 <div bind:this={container} class="transition-colors {_dark?.dark_mode ? 'dark dark:bg-stone-900' : ''}">
-    <div class="content">
-        <main class="flex w-full flex-col items-center gap-5 p-5 dark:text-white">
+    <div class="min-h-screen m-auto flex w-3/5 flex-col items-center gap-5 p-5 dark:text-white pt-[10vh]">
             <!--	TODO: fix favicon: make brim larger or increase contrast	-->
             <!--	TODO: fix links from text editor by adding referrer and class link	-->
 
@@ -57,10 +56,12 @@
                      style="margin-left: calc((66%) * {nav_select}); opacity: { Math.abs(nav_select)}; background: linear-gradient(to top, transparent 70%, lightblue 100%);"></div>
             </div>
 
-            {@render children()}
+            <main class="w-11/12 flex-grow contents flex-1">
+                {@render children()}
+            </main>
 
 
-            <div class="flex flex-row items-center justify-center gap-6 mt-6">
+            <div class=" flex flex-row justify-self-end items-center justify-center gap-6 mt-6">
                 <a href="/" class="opacity-50 hover:underline font-italic font-medium">
                     Home
                 </a>
@@ -71,6 +72,5 @@
                     RSS Feed
                 </a>
             </div>
-        </main>
     </div>
 </div>

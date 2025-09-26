@@ -3,21 +3,26 @@
     import type {PageData} from "../../../.svelte-kit/types/src/routes/about/$types.js";
     import TextEditor from "$lib/TextEditor.svelte";
     import Icon from "$lib/Icon.svelte";
+    import Content from "$lib/Content.svelte";
 
-    let text: HTMLElement | null = $state(null);
+    let textel: HTMLElement | null = $state(null);
 
 
     let {data}: { data: PageData } = $props();
     const {auth} = data;
+    let text = $state(data.text!);
 </script>
 
-{#if auth}
-    <TextEditor fill={text}/>
-{/if}
+<!--{#if auth}-->
+<!--    <TextEditor fill={textel}/>-->
+<!--{/if}-->
 
-<div bind:this={text} class="text-box">
-    {@html data.text}
-</div>
+<!--<div bind:this={textel} class="text-box">-->
+<!--    {@html data.text}-->
+<!--</div>-->
+
+
+<Content bind:text />
 
 <style>
     :global(.text-box a) {

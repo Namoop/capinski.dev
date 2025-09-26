@@ -3,6 +3,11 @@ import PocketBase from "pocketbase";
 import {type Cookies, error} from "@sveltejs/kit";
 
 
+function restoreFormatting(text: string) {
+    return text
+        .replace(/\$t/g, '\t')
+}
+
 export const load: PageServerLoad = async ({ params, cookies, url}: any) => {
     const slug = params.slug as string;
 
@@ -26,6 +31,7 @@ export const load: PageServerLoad = async ({ params, cookies, url}: any) => {
     const date = new Date(text.pub_date || text.updated || text.created);
     text.pub_date = date.toLocaleString('default', { month: 'short', year: 'numeric' });
     text.thumbnail = text.thumbnail ? pb.getFileUrl(text, text.thumbnail) : null;
+    text.content = restoreFormatting(text.content)
 
     return {
         text
